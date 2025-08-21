@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shoot Falling Leaves</title>
+<style>
+  body {
+    margin: 0;
+    background: linear-gradient(#87ceeb, #0b3d91);
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+  }
+  #game {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .leaf {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Maple_leaf_icon.svg/1024px-Maple_leaf_icon.svg.png') no-repeat center/contain;
+  }
+  #shooter {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    width: 60px;
+    height: 60px;
+    margin-left: -30px;
+    background: red;
+    border-radius: 8px;
+  }
+  .laser {
+    position: absolute;
+    width: 4px;
+    height: 20px;
+    background: yellow;
+  }
+  #scoreboard {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    color: white;
+    font-size: 24px;
+  }
+  #lives {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    color: white;
+    font-size: 24px;
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <div id="scoreboard">Score: 0</div>
+  <div id="lives">Lives: 3</div>
+  <div id="shooter"></div>
+</div>
+
+<script>
+const game = document.getElementById('game');
+const shooter = document.getElementById('shooter');
+const scoreboard = document.getElementById('scoreboard');
+const livesDisplay = document.getElementById('lives');
+
+let score = 0;
+let shooterX = window.innerWidth / 2 - 30;
+let leaves = [];
+let lasers = [];
+let lives = 3;
+
+shooter.style.left = shooterX + 'px';
+
+// Controls
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') moveShooter(-20);
+  if (e.key === 'ArrowRight') moveShooter(20);
+  if (e.key === ' ') shootLaser();
+});
+
+function moveShooter(dx){
+  shooterX = Math.max(0, Math.min(window.innerWidth - 60, shooterX + dx));
+  shooter.style.left = shooterX + 'px';
+}
+
+function shootLaser(){
+  const laser = document.createElement('div');
+  laser.className = 'laser';
+  laser.style.left = (shooterX + 28) + 'px';
+  laser.style.bottom = '70px';
+  game.appendChild(laser);
+  lasers.push(laser);
+}
+
+// Spawn leaves
+function spawnLeaf(){
+  const leaf = document.createElement('div');
+  leaf.className = 'leaf';
+  leaf.style.left = Math.random() * (window.innerWidth - 40) + 'px';
+  leaf.style.top = '-40px';
+  game.appendChild(leaf);
+  leaves.push(leaf);
+}
+
+// Game loop
+function gameLoop(){
+  // Move leaves
+  leaves.forEach((leaf, i) => {
+    const top = parseFloat(leaf.style.top);
+    leaf.style.top = top + 2 + 'px';
+    if (top > window
